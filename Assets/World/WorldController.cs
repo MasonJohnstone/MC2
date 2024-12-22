@@ -18,8 +18,8 @@ public class WorldController : MonoBehaviour
     public int chunkSize = 20;
     [HideInInspector]
     public float voxelSize = 0.2f;
-    int loadRadius = 10;
-    int renderDistance = 9;
+    int loadRadius = 5;
+    int renderDistance = 4;
 
     public GameObject chunkPrefab;
     private Dictionary<Vector3Int, GameObject> chunkObjectCache = new Dictionary<Vector3Int, GameObject>();
