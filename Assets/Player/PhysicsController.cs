@@ -21,7 +21,7 @@ public class PhysicsController : MonoBehaviour
     Vector3 velocity;
     Vector3 oldPosition;
 
-    float defaultTraction = 0.01f;
+    float defaultTraction = 0.1f;
     float defaultContactTraction = 0.1f;
     float traction;
 
