@@ -55,9 +55,9 @@ public class PlayerController : MonoBehaviour
                              out var hit))
             {
                 // Remove the solid voxel we hit
-                if (worldController.chunkDataCache.TryGetValue(hit.chunkPos, out var chunk))
+                if (worldController.ChunkCache.TryGetValue(hit.chunkPos, out var chunk))
                 {
-                    var map = chunk.voxelMap;
+                    var map = chunk.Voxels;
                     map[hit.local.x, hit.local.y, hit.local.z] = new Voxel { id = 0 };
                     worldController.UpdateChunk(chunk, map);
                 }
@@ -75,9 +75,9 @@ public class PlayerController : MonoBehaviour
                 var placeGlobal = hit.globalIndex + NormalToStep(hit.normal); // integer global voxel index
                 if (TryGlobalToChunkLocal(placeGlobal, out var cpos, out var loc))
                 {
-                    if (worldController.chunkDataCache.TryGetValue(cpos, out var chunk))
+                    if (worldController.ChunkCache.TryGetValue(cpos, out var chunk))
                     {
-                        var map = chunk.voxelMap;
+                        var map = chunk.Voxels;
                         if (InLocalRange(loc))
                         {
                             if (map[loc.x, loc.y, loc.z].id == 0)
@@ -129,8 +129,8 @@ public class PlayerController : MonoBehaviour
     // Converts a world position to (chunk, local) indices safely.
     bool TryWorldToChunkLocal(Vector3 worldPos, out Vector3Int chunkPos, out Vector3Int local)
     {
-        int cs = worldController.chunkSize;
-        float vs = worldController.voxelSize;
+        int cs = Chunk.Size;
+        float vs = Voxel.Size;
         float chunkWorld = cs * vs;
 
         // chunk indices by floor division in world space
@@ -191,7 +191,7 @@ public class PlayerController : MonoBehaviour
         hit = default;
         dirWS = dirWS.normalized;
 
-        float vs = worldController.voxelSize;
+        float vs = Voxel.Size;
 
         // Tiny nudge so we don't start exactly on a boundary
         originWS += dirWS * 1e-4f;
@@ -291,7 +291,7 @@ public class PlayerController : MonoBehaviour
     // Converts a global integer voxel index -> (chunk, local)
     bool TryGlobalToChunkLocal(Vector3Int g, out Vector3Int chunkPos, out Vector3Int local)
     {
-        int cs = worldController.chunkSize;
+        int cs = Chunk.Size;
 
         // floor division handling for negatives
         int cx = DivFloor(g.x, cs);
@@ -309,8 +309,8 @@ public class PlayerController : MonoBehaviour
     // Is voxel solid?
     bool IsSolid(Vector3Int chunkPos, Vector3Int local)
     {
-        if (!worldController.chunkDataCache.TryGetValue(chunkPos, out var chunk)) return false;
-        var map = chunk.voxelMap;
+        if (!worldController.ChunkCache.TryGetValue(chunkPos, out var chunk)) return false;
+        var map = chunk.Voxels;
         if (!InLocalRange(local)) return false;
         return map[local.x, local.y, local.z].id != 0;
     }
